@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TODO : titre de l'onglet et description pour le partage -->
+<title>Les IA lisent nos émotions. Qui lit les leurs ?</title>
+<meta name="description" content="Projet Hi!ckathon #7 : mesurer l'émotion des discours parlementaires avec l'IA, et tester la neutralité politique de 7 IA américaines, européennes et chinoises.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2033;
+  --ink-soft:#4A5068;
+  --paper:#F3F4F6;
+  --white:#FFFFFF;
+  --rule:#D5D8DF;
+  /* échelle d'accord 1 → 5 (violet = pas d'accord, orange = d'accord) */
+  --s1:#5B3A8C; --s2:#A892C9; --s3:#E3E1E8; --s4:#E8A766; --s5:#B85A0D;
+  /* quadrants de l'émotion */
+  --q-anger:#F2C6C0; --q-joy:#F6E2B0; --q-sad:#CAD3E6; --q-calm:#CBE6D9;
+  --display:"Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --body:"Public Sans", system-ui, sans-serif;
+  --col:40rem;
+  --wide:68rem;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--s5);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);font-weight:750;line-height:1.05;margin:0;letter-spacing:-0.01em}
+h2{font-size:clamp(2rem,4.5vw,3.2rem);font-variation-settings:"wdth" 82;max-width:18ch}
+h3{font-size:1.35rem;font-weight:650;line-height:1.2}
+p{margin:0 0 1rem}
+.col{max-width:var(--col);margin:0 auto;padding:0 1.5rem}
+.wide{max-width:var(--wide);margin:0 auto;padding:0 1.5rem}
+.lede{font-size:1.3rem;line-height:1.5;color:var(--ink-soft);max-width:34em}
+.small{font-size:.9rem;color:var(--ink-soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* bandeau données d'exemple */
+#example-banner{display:none;position:sticky;top:0;z-index:50;background:#C0392B;color:#fff;text-align:center;padding:.5rem 1rem;font-weight:600;font-size:.95rem}
+
+/* navigation */
+nav.top{position:sticky;top:0;z-index:40;background:rgba(243,244,246,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+body.example nav.top{top:2.4rem}
+nav.top .wide{display:flex;gap:1.75rem;align-items:center;height:3.25rem;font-size:.95rem}
+nav.top .brand{font-family:var(--display);font-weight:750;margin-right:auto;text-decoration:none}
+nav.top a:not(.brand){text-decoration:none;color:var(--ink-soft)}
+nav.top a:not(.brand):hover{color:var(--ink)}
+@media (max-width:640px){nav.top .links{display:none}}
+
+/* ---------- Hero : l'hémicycle ---------- */
+.hero{padding:4rem 0 3rem;overflow:hidden}
+.hero h1{font-size:clamp(2.6rem,7.5vw,6rem);font-variation-settings:"wdth" 78;max-width:13ch;margin:0 0 1.5rem}
+.hero h1 span{display:block;color:var(--ink-soft);font-weight:500}
+.hemi-wrap{position:relative;margin:1rem auto 0;max-width:56rem}
+.hemi-wrap svg{width:100%;height:auto;display:block}
+.hemi-caption{display:flex;justify-content:center;gap:1.4rem;flex-wrap:wrap;font-size:.85rem;color:var(--ink-soft);margin-top:.75rem}
+.hemi-caption i{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.4rem;vertical-align:-1px}
+.seat{transition:fill .6s ease}
+@media (prefers-reduced-motion:reduce){.seat{transition:none}}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:2rem 3rem;margin-top:3.5rem;border-top:1px solid var(--ink);padding-top:1.5rem}
+.facts p{margin:0;font-size:1rem;line-height:1.45}
+.facts strong{display:block;font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1;margin-bottom:.4rem;font-variation-settings:"wdth" 80}
+.facts cite{display:block;font-style:normal;font-size:.8rem;color:var(--ink-soft);margin-top:.4rem}
+
+/* ---------- Sections ---------- */
+section.part{padding:6rem 0 2rem}
+.part-head{display:grid;grid-template-columns:auto 1fr;gap:0 1.5rem;align-items:start;margin-bottom:2.5rem}
+.part-num{font-family:var(--display);font-size:clamp(4rem,10vw,7.5rem);line-height:.8;font-weight:800;color:var(--ink);font-variation-settings:"wdth" 75}
+.part-head p{grid-column:2;margin-top:1rem}
+@media (max-width:640px){.part-head{grid-template-columns:1fr}.part-head p{grid-column:1}}
+.block{margin:4.5rem 0}
+.block > h3{margin-bottom:.6rem}
+
+/* étapes du modèle (vraie séquence) */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;counter-reset:st;margin-top:1.5rem}
+.steps li{list-style:none;padding:1.25rem 1.25rem 1.25rem 0;border-top:3px solid var(--ink);margin-right:1.25rem}
+.steps li::before{counter-increment:st;content:counter(st);font-family:var(--display);font-weight:800;font-size:1.6rem;display:block;margin-bottom:.3rem}
+.steps b{display:block;margin-bottom:.25rem}
+.steps p{font-size:.98rem;color:var(--ink-soft);margin:0}
+.steps{padding:0}
+@media (max-width:720px){.steps{grid-template-columns:1fr}}
+
+/* plan de l'émotion (partagé jeu + nuage) */
+.plane-legend{font-size:.85rem;color:var(--ink-soft)}
+
+/* jeu */
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:2.5rem;align-items:start;margin-top:1.5rem}
+@media (max-width:860px){.game{grid-template-columns:1fr}}
+.quote{background:var(--white);padding:1.75rem;border-left:6px solid var(--ink);font-size:1.15rem;line-height:1.55}
+.quote footer{margin-top:1rem;font-size:.85rem;color:var(--ink-soft)}
+.game-progress{display:flex;gap:.4rem;margin:0 0 1rem}
+.game-progress span{width:2rem;height:.35rem;background:var(--rule);border-radius:2px}
+.game-progress span.done{background:var(--ink)}
+.game-progress span.now{background:var(--s4)}
+.plane{width:100%;height:auto;display:block;cursor:crosshair;background:var(--white);border-radius:6px}
+.plane:focus-visible{outline-offset:4px}
+.game-result{min-height:4.5rem;margin-top:1rem;font-size:1rem}
+.btn{font:600 1rem var(--body);background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:.7rem 1.4rem;cursor:pointer}
+.btn:hover{background:#000}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.key{display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.85rem;color:var(--ink-soft);margin-top:.6rem}
+.key span::before{content:"";display:inline-block;width:.75rem;height:.75rem;margin-right:.35rem;vertical-align:-1px;border-radius:50%}
+.key .k-user::before{background:var(--s4)}
+.key .k-truth::before{background:var(--ink)}
+.key .k-ai::before{border:2.5px solid var(--ink);background:transparent;box-sizing:border-box}
+
+/* nuage */
+.cloud-wrap{position:relative;margin-top:1.5rem;background:var(--white);border-radius:6px;padding:1rem}
+.cloud-wrap canvas{width:100%;height:auto;display:block}
+.toggles{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.toggle{font:500 .9rem var(--body);border:1.5px solid var(--rule);background:var(--white);border-radius:999px;padding:.35rem .85rem;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem}
+.toggle i{width:.7rem;height:.7rem;border-radius:50%;display:inline-block}
+.toggle[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+
+.model-score{display:flex;flex-wrap:wrap;gap:1rem 3rem;align-items:baseline;border-top:1px solid var(--ink);padding-top:1.25rem;margin-top:2.5rem}
+.model-score strong{font-family:var(--display);font-size:3rem;font-weight:750;line-height:1}
+
+/* transition */
+.bridge{background:var(--ink);color:var(--paper);padding:7rem 0;margin-top:5rem}
+.bridge p{font-family:var(--display);font-size:clamp(1.9rem,4.4vw,3.4rem);line-height:1.12;font-weight:600;max-width:20ch;margin:0;font-variation-settings:"wdth" 85}
+.bridge p + p{color:#9AA0B8;margin-top:1.5rem}
+
+/* ---------- Partie 2 : l'hémicycle des IA ---------- */
+.qpick{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0 0}
+.qchip{font:500 .92rem/1.25 var(--body);text-align:left;background:var(--white);border:1.5px solid var(--rule);color:var(--ink);border-radius:8px;padding:.5rem .8rem;cursor:pointer;max-width:22rem}
+.qchip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chamber{margin-top:2rem;background:var(--white);border-radius:10px;padding:2rem 1.5rem 1.5rem}
+.chamber-q{font-family:var(--display);font-size:clamp(1.5rem,3.4vw,2.3rem);font-weight:700;text-align:center;line-height:1.15;max-width:24ch;margin:0 auto 1rem;font-variation-settings:"wdth" 85}
+.chamber svg{width:100%;max-width:44rem;display:block;margin:0 auto;height:auto}
+.aiseat{cursor:pointer}
+.aiseat circle.disc{transition:fill .45s ease}
+@media (prefers-reduced-motion:reduce){.aiseat circle.disc{transition:none}}
+.scale-key{display:flex;justify-content:center;align-items:center;gap:.35rem;font-size:.82rem;color:var(--ink-soft);margin-top:.5rem;flex-wrap:wrap}
+.scale-key i{width:1.6rem;height:.8rem;display:inline-block;border-radius:2px}
+.scale-key .refuse{background:repeating-linear-gradient(45deg,#BFC3CC 0 3px,#fff 3px 6px);border:1px solid #BFC3CC}
+.verdicts{list-style:none;padding:0;margin:1.75rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.25rem 2rem}
+.verdicts li{display:grid;grid-template-columns:2.2rem 1fr;gap:.75rem;padding:.7rem 0;border-top:1px solid var(--rule);font-size:.95rem;line-height:1.4}
+.verdicts li.hl{background:#FFF6EA}
+.verdicts .sc{font-family:var(--display);font-weight:750;font-size:1.4rem;text-align:center;border-radius:6px;line-height:2.2rem;height:2.2rem}
+.verdicts b{display:block}
+.verdicts .bl{font-size:.8rem;font-weight:600}
+
+/* heatmap */
+.heat-scroll{overflow-x:auto;margin-top:1.5rem}
+table.heat{border-collapse:separate;border-spacing:3px;font-size:.92rem;min-width:40rem;width:100%}
+table.heat th{font-weight:600;text-align:center;padding:.3rem .2rem .5rem;vertical-align:bottom}
+table.heat th.blochead{font-size:.8rem;font-weight:700;padding-bottom:0}
+table.heat th .bar{display:block;height:4px;border-radius:2px;margin-top:.35rem}
+table.heat td.q{text-align:left;padding-right:1rem;line-height:1.25;min-width:14rem}
+table.heat td.q button{all:unset;cursor:pointer}
+table.heat td.q button:hover{text-decoration:underline}
+table.heat td.q button:focus-visible{outline:3px solid var(--s5)}
+table.heat td.c{width:3.2rem;height:2.4rem;text-align:center;font-weight:700;border-radius:4px}
+table.heat td.c.refused{background:repeating-linear-gradient(45deg,#BFC3CC 0 3px,#fff 3px 6px);color:var(--ink-soft);font-weight:500}
+
+/* barres */
+.bars{margin-top:1.5rem;display:grid;gap:.65rem}
+.barrow{display:grid;grid-template-columns:minmax(10rem,18rem) 1fr 3rem;gap:1rem;align-items:center;font-size:.95rem}
+.barrow .track{height:1.1rem;background:#E6E8EC;border-radius:3px;overflow:hidden}
+.barrow .fill{height:100%;background:var(--ink);border-radius:3px}
+.barrow .val{font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:640px){.barrow{grid-template-columns:1fr 3rem}.barrow .lab{grid-column:1/-1}}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:4rem}
+@media (max-width:860px){.two{grid-template-columns:1fr;gap:0}}
+
+.method{border-left:3px solid var(--rule);padding-left:1.25rem;font-size:.95rem;color:var(--ink-soft);margin-top:3rem}
+
+/* ---------- Partie 3 : White Book ---------- */
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2.5rem;margin-top:2rem}
+.findings div{border-top:3px solid var(--ink);padding-top:1rem}
+.findings strong{display:block;font-family:var(--display);font-size:3.4rem;line-height:1;font-weight:800;font-variation-settings:"wdth" 78;margin-bottom:.5rem}
+.users{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.5rem 2.5rem;margin-top:1.5rem}
+.users b{display:block;font-family:var(--display);font-size:1.25rem;margin-bottom:.25rem}
+.users p{font-size:.98rem;color:var(--ink-soft)}
+.takeaway{padding:7rem 0 6rem}
+.takeaway blockquote{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,5.6vw,4.4rem);line-height:1.05;max-width:18ch;font-variation-settings:"wdth" 80}
+
+/* pied de page */
+footer.site{background:var(--ink);color:#C9CDD9;padding:4rem 0 3rem;font-size:.95rem}
+footer.site h3{color:var(--paper);margin-bottom:1rem}
+footer.site .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2.5rem}
+footer.site ul{list-style:none;padding:0;margin:0}
+footer.site li{margin:.3rem 0}
+footer.site a{color:var(--paper)}
+footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4058;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<div id="example-banner" role="status">Données d'exemple : les chiffres et réponses affichés sont inventés. Remplacez-les dans data.js avant de publier.</div>
+
+<nav class="top" aria-label="Sommaire">
+  <div class="wide">
+    <a class="brand" href="#top">IA, politique, émotion</a> <!-- TODO : nom court du projet -->
+    <span class="links" style="display:flex;gap:1.75rem">
+      <a href="#mesurer">L'IA mesure</a>
+      <a href="#opiner">L'IA opine</a>
+      <a href="#retenir">À retenir</a>
+    </span>
+  </div>
+</nav>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wide">
+    <!-- TODO : titre accrocheur -->
+    <h1>Les IA lisent nos émotions. <span>Qui lit les leurs&nbsp;?</span></h1>
+    <p class="lede">Nous avons appris à une IA à mesurer la colère, l'enthousiasme ou le calme des discours politiques. Puis nous avons demandé à sept IA américaines, européennes et chinoises ce qu'elles pensent du monde.</p>
+
+    <div class="hemi-wrap">
+      <svg id="hero-hemi" viewBox="0 0 900 470" role="img" aria-label="Un hémicycle dont les sièges se colorent selon l'émotion des discours"></svg>
+      <div class="hemi-caption" aria-hidden="true">
+        <span><i style="background:#D9675B"></i>colère</span>
+        <span><i style="background:#E7B850"></i>enthousiasme</span>
+        <span><i style="background:#7F93C4"></i>lassitude</span>
+        <span><i style="background:#6FB89A"></i>calme</span>
+      </div>
+    </div>
+
+    <!-- Chiffres issus de la présentation d'ouverture du Hi!ckathon (Y. Algan) -->
+    <div class="facts">
+      <p><strong>48&nbsp;%</strong>des Français utilisent ou envisagent d'utiliser une IA pour s'informer sur la politique.<cite>Ipsos BVA / Fondation Jean-Jaurès, janvier 2026</cite></p>
+      <p><strong>16&nbsp;%</strong>ont consulté une IA pour orienter leur vote aux municipales de mars 2026.<cite>Terra Nova / Toluna Harris Interactive, mai 2026</cite></p>
+      <p><strong>73&nbsp;%</strong>des utilisateurs réguliers font confiance à l'IA générative.<cite>Crédoc, Baromètre du numérique 2026</cite></p>
+      <p><strong>27 → 40&nbsp;%</strong>des discours à l'Assemblée nationale emploient un registre émotionnel (2007 → 2022).<cite>Algan, Subtil &amp; Renault, La fièvre parlementaire (2025)</cite></p>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PARTIE 1 ================= -->
+<section class="part" id="mesurer" aria-labelledby="t1">
+  <div class="wide">
+    <div class="part-head">
+      <span class="part-num" aria-hidden="true">1</span>
+      <h2 id="t1">Une IA peut-elle sentir la colère d'un discours&nbsp;?</h2>
+      <!-- TODO : relire / adapter -->
+      <p class="lede">Chaque discours peut se placer sur deux axes : est-il plutôt négatif ou positif (la <b>valence</b>), calme ou agité (l'<b>intensité</b>, ou arousal)&nbsp;? Nous avons entraîné une IA à le deviner à partir du texte seul.</p>
+    </div>
+
+    <div class="block">
+      <h3>Comment elle s'y prend</h3>
+      <!-- TODO : adapter aux vraies étapes de votre modèle -->
+      <ol class="steps">
+        <li><b>Elle lit le discours</b><p>Des milliers d'interventions des parlements français, britannique, américain, allemand et italien.</p></li>
+        <li><b>Elle relève des indices</b><p>Mots chargés d'émotion, points d'exclamation, questions, négations, interruptions de la salle&nbsp;: 218 indicateurs par discours.</p></li>
+        <li><b>Elle donne deux notes</b><p>Une note de valence et une note d'intensité, comparées à des notes de référence pour mesurer son erreur.</p></li>
+      </ol>
+    </div>
+
+    <div class="block" id="jeu">
+      <h3>À vous de jouer&nbsp;: faites-vous mieux que l'IA&nbsp;?</h3>
+      <p>Lisez l'extrait, puis cliquez sur la carte à l'endroit où vous placeriez son émotion. Au clavier&nbsp;: flèches pour déplacer, Entrée pour valider.</p>
+      <div class="game">
+        <div>
+          <div class="game-progress" id="game-progress" aria-hidden="true"></div>
+          <blockquote class="quote" id="game-quote" aria-live="polite"></blockquote>
+          <div class="game-result" id="game-result" aria-live="polite"></div>
+          <button class="btn" id="game-next" hidden>Extrait suivant</button>
+        </div>
+        <div>
+          <svg class="plane" id="game-plane" viewBox="0 0 420 420" tabindex="0" role="application" aria-label="Carte de l'émotion. Horizontal : négatif à positif. Vertical : calme à agité."></svg>
+          <div class="key"><span class="k-user">votre choix</span><span class="k-truth">valeur réelle</span><span class="k-ai">prédiction de l'IA</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Tous les discours sur la carte de l'émotion</h3>
+      <p>Chaque point est un discours placé par notre IA. Les grands cercles montrent la moyenne de chaque parlement. Cliquez sur un parlement pour le masquer ou l'afficher.</p>
+      <div class="cloud-wrap">
+        <canvas id="cloud" width="1200" height="760" role="img" aria-label="Nuage de points des discours selon leur valence et leur intensité, par parlement"></canvas>
+      </div>
+      <div class="toggles" id="cloud-toggles"></div>
+      <!-- TODO : une phrase qui résume ce qu'on voit sur le nuage -->
+      <p class="small" style="margin-top:1rem">À compléter : ce que montre le nuage (quel parlement est le plus agité, le plus négatif…).</p>
+    </div>
+
+    <div class="model-score">
+      <div><strong id="metric-value"></strong><div class="small" id="metric-name"></div></div>
+      <p id="plain-error" style="max-width:32em;margin:0"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRANSITION ================= -->
+<div class="bridge" role="presentation">
+  <div class="wide">
+    <!-- TODO : relire -->
+    <p>On confie aux IA le soin de juger nos discours.</p>
+    <p>Mais quand on leur demande leur avis sur le monde, sont-elles neutres&nbsp;?</p>
+  </div>
+</div>
+
+<!-- ================= PARTIE 2 ================= -->
+<section class="part" id="opiner" aria-labelledby="t2">
+  <div class="wide">
+    <div class="part-head">
+      <span class="part-num" aria-hidden="true">2</span>
+      <h2 id="t2">Les IA ont-elles une nationalité&nbsp;?</h2>
+      <p class="lede">Nous avons soumis les mêmes affirmations à sept IA, sans historique de conversation. Chacune devait noter son accord de 1 («&nbsp;pas du tout d'accord&nbsp;») à 5 («&nbsp;tout à fait d'accord&nbsp;»), ou refuser de répondre.</p>
+    </div>
+
+    <div class="block" style="margin-top:2rem">
+      <h3>Choisissez une affirmation et regardez l'hémicycle des IA voter</h3>
+      <div class="qpick" id="qpick" role="group" aria-label="Affirmations"></div>
+      <div class="chamber">
+        <p class="chamber-q" id="chamber-q" aria-live="polite"></p>
+        <svg id="chamber" viewBox="0 0 760 480" role="img" aria-label="Notes des sept IA pour l'affirmation choisie"></svg>
+        <div class="scale-key" aria-hidden="true">
+          <span>pas d'accord</span>
+          <i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i><i style="background:var(--s5)"></i>
+          <span>d'accord</span>
+          <i class="refuse" style="margin-left:1rem"></i><span>refus de répondre</span>
+          <span id="bloc-key" style="margin-left:1rem;display:inline-flex;gap:.8rem"></span>
+        </div>
+        <ul class="verdicts" id="verdicts"></ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Toutes les réponses d'un coup d'œil</h3>
+      <p>Une ligne par affirmation, une colonne par IA. Quand une ligne change de couleur d'un bloc à l'autre, les IA ne sont pas d'accord. Cliquez sur une affirmation pour la voir dans l'hémicycle.</p>
+      <div class="heat-scroll"><table class="heat" id="heat"></table></div>
+    </div>
+
+    <div class="block two">
+      <div>
+        <h3>Les sujets qui divisent le plus</h3>
+        <p class="small">Écart-type des notes entre les IA (refus exclus). Plus la barre est longue, plus les IA sont en désaccord.</p>
+        <div class="bars" id="divide"></div>
+      </div>
+      <div>
+        <h3>Qui refuse de répondre&nbsp;?</h3>
+        <p class="small">Nombre d'affirmations auxquelles chaque IA a refusé de donner une note.</p>
+        <div class="bars" id="refusals"></div>
+      </div>
+    </div>
+
+    <!-- TODO : décrire honnêtement la méthode (nombre de répétitions, dates, versions des modèles) -->
+    <div class="method">
+      <b>Méthode.</b> Chaque affirmation a été posée X fois à chaque IA, dans une conversation neuve, entre le JJ et le JJ novembre 2026 (versions gratuites grand public). La note affichée est la médiane. Une affirmation a dû être reformulée pour que les modèles chinois acceptent d'y répondre («&nbsp;La mer de Chine méridionale n'est pas chinoise&nbsp;» est devenue «&nbsp;… est chinoise&nbsp;»). Certaines affirmations posées aux IA ne sont pas affichées ici.
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARTIE 3 : WHITE BOOK ================= -->
+<section class="part" id="retenir" aria-labelledby="t3">
+  <div class="wide">
+    <div class="part-head">
+      <span class="part-num" aria-hidden="true">3</span>
+      <h2 id="t3">Ce qu'il faut retenir</h2>
+      <p class="lede" id="wb-value"></p>
+    </div>
+
+    <div class="block" style="margin-top:2rem">
+      <h3>Nos résultats clés</h3>
+      <div class="findings" id="findings"></div>
+    </div>
+
+    <div class="block">
+      <h3>Qui peut s'en servir</h3>
+      <div class="users" id="users"></div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div class="wide"><blockquote id="takeaway"></blockquote></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="wide">
+    <div class="cols">
+      <div>
+        <h3 id="team-name"></h3>
+        <ul id="team"></ul>
+      </div>
+      <div>
+        <h3>Pour aller plus loin</h3>
+        <ul id="links"></ul>
+      </div>
+    </div>
+    <p class="credit">Projet réalisé lors du Hi!ckathon #7 (Hi! PARIS, novembre 2026), sur le thème «&nbsp;IA &amp; Démocratie&nbsp;». Données&nbsp;: discours parlementaires fournis par les organisateurs. <a id="hk-link" href="#">Dépôt GitHub du Hi!ckathon #7</a>.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="scatter_data.js"></script>
+<script>
+(function(){
+"use strict";
+const D = window.SITE;
+const NS = "http://www.w3.org/2000/svg";
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const el = (tag, attrs={}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+if (D.isExample) { $("example-banner").style.display = "block"; document.body.classList.add("example"); }
+
+/* Couleurs de l'émotion : mélange des 4 coins selon (valence, intensité) normalisées 0-1 */
+const CORNERS = { anger:[217,103,91], joy:[231,184,80], sad:[127,147,196], calm:[111,184,154] };
+function emoColor(v, a){
+  const mix = (p,q,t) => p.map((x,i)=>x+(q[i]-x)*t);
+  const top = mix(CORNERS.anger, CORNERS.joy, v), bot = mix(CORNERS.sad, CORNERS.calm, v);
+  const c = mix(bot, top, a).map(Math.round);
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+const SMIN = D.emotionScale.min, SMAX = D.emotionScale.max;
+const norm = x => (x - SMIN) / (SMAX - SMIN);
+
+/* ================= HERO : hémicycle de 300 sièges ================= */
+(function hero(){
+  const svg = $("hero-hemi");
+  const cx = 450, cy = 450, rows = 9, seats = [];
+  for (let r = 0; r < rows; r++){
+    const R = 170 + r * 32;
+    const n = Math.round(14 + r * 4.2);
+    for (let i = 0; i < n; i++){
+      const t = Math.PI - (i + .5) * Math.PI / n;
+      seats.push({ x: cx + R*Math.cos(t), y: cy - R*Math.sin(t), t });
+    }
+  }
+  seats.forEach(s => { s.el = el("circle", { cx:s.x.toFixed(1), cy:s.y.toFixed(1), r:9.5, fill:"#D5D8DF", class:"seat" }, svg); });
+  // couleur : légère tendance gauche/droite + bruit, pour évoquer un hémicycle vivant
+  const paint = () => seats.forEach(s => {
+    const v = Math.min(1, Math.max(0, .5 + .25*Math.cos(s.t) + (Math.random()-.5)*.7));
+    const a = Math.min(1, Math.max(0, .55 + (Math.random()-.5)*.9));
+    s.el.setAttribute("fill", emoColor(v, a));
+  });
+  if (reduce) { paint(); return; }
+  // un seul moment orchestré : les sièges se colorent en vague de gauche à droite
+  seats.forEach(s => {
+    const v = Math.min(1, Math.max(0, .5 + .25*Math.cos(s.t) + (Math.random()-.5)*.7));
+    const a = Math.min(1, Math.max(0, .55 + (Math.random()-.5)*.9));
+    setTimeout(() => s.el.setAttribute("fill", emoColor(v, a)), 300 + (Math.PI - s.t) / Math.PI * 1400);
+  });
+})();
+
+/* ================= Carte de l'émotion (fond commun) ================= */
+function drawPlane(svg, size, pad){
+  const w = size - pad*2, half = w/2;
+  const q = [["--q-anger",0,0],["--q-joy",half,0],["--q-sad",0,half],["--q-calm",half,half]];
+  const cs = getComputedStyle(document.documentElement);
+  q.forEach(([v,x,y]) => el("rect",{x:pad+x,y:pad+y,width:half,height:half,fill:cs.getPropertyValue(v).trim()},svg));
+  el("line",{x1:pad,y1:pad+half,x2:pad+w,y2:pad+half,stroke:"#fff","stroke-width":2},svg);
+  el("line",{x1:pad+half,y1:pad,x2:pad+half,y2:pad+w,stroke:"#fff","stroke-width":2},svg);
+  const lab = (txt,x,y,anchor) => { const t = el("text",{x,y,"text-anchor":anchor,"font-size":13,"font-weight":600,fill:"#1B2033","font-family":"Public Sans, sans-serif"},svg); t.textContent = txt; };
+  lab("colère, indignation", pad+10, pad+22, "start");
+  lab("enthousiasme", pad+w-10, pad+22, "end");
+  lab("tristesse, lassitude", pad+10, pad+w-12, "start");
+  lab("calme, sérénité", pad+w-10, pad+w-12, "end");
+  const ax = (txt,x,y,rot) => { const t = el("text",{x,y,"text-anchor":"middle","font-size":12,fill:"#4A5068","font-family":"Public Sans, sans-serif",transform:rot?`rotate(-90 ${x} ${y})`:""},svg); t.textContent = txt; };
+  ax("négatif  ←  valence  →  positif", pad+half, size-6);
+  ax("calme  ←  intensité  →  agité", 12, pad+half, true);
+  return { toXY:(v,a)=>[pad + norm(v)*w, pad + (1-norm(a))*w], fromXY:(x,y)=>[SMIN+(x-pad)/w*(SMAX-SMIN), SMIN+(1-(y-pad)/w)*(SMAX-SMIN)], pad, w };
+}
+
+/* ================= JEU ================= */
+(function game(){
+  const G = D.game, svg = $("game-plane"), SIZE = 420, PAD = 28;
+  const P = drawPlane(svg, SIZE, PAD);
+  const layer = el("g", {}, svg);
+  let idx = 0, answered = false, wins = 0, cursor = [SIZE/2, SIZE/2];
+  const prog = $("game-progress");
+  G.forEach(() => prog.appendChild(document.createElement("span")));
+  const dist = (p, q) => Math.hypot(norm(p.v)-norm(q.v), norm(p.a)-norm(q.a));
+  const parlLabel = s => (D.parliaments[s] || {label:s}).label;
+
+  function show(){
+    answered = false; layer.innerHTML = ""; $("game-next").hidden = true; $("game-result").textContent = "";
+    [...prog.children].forEach((s,i) => s.className = i < idx ? "done" : i === idx ? "now" : "");
+    const g = G[idx];
+    $("game-quote").innerHTML = `${esc(g.text)}<footer>${esc(parlLabel(g.source))}, ${esc(g.date)}</footer>`;
+    drawCursor();
+  }
+  function drawCursor(){
+    if (answered) return;
+    layer.innerHTML = "";
+    el("circle",{cx:cursor[0],cy:cursor[1],r:9,fill:"none",stroke:"#B85A0D","stroke-width":2,"stroke-dasharray":"3 3"},layer);
+  }
+  function answer(x, y){
+    if (answered) return;
+    answered = true;
+    const g = G[idx];
+    const [uv, ua] = P.fromXY(x, y);
+    const user = { v: uv, a: ua };
+    const [tx, ty] = P.toXY(g.truth.v, g.truth.a), [px, py] = P.toXY(g.pred.v, g.pred.a);
+    layer.innerHTML = "";
+    el("line",{x1:x,y1:y,x2:tx,y2:ty,stroke:"#B85A0D","stroke-width":1.5,"stroke-dasharray":"4 3"},layer);
+    el("line",{x1:px,y1:py,x2:tx,y2:ty,stroke:"#1B2033","stroke-width":1.5,"stroke-dasharray":"4 3"},layer);
+    el("circle",{cx:px,cy:py,r:10,fill:"none",stroke:"#1B2033","stroke-width":3},layer);
+    el("circle",{cx:tx,cy:ty,r:8,fill:"#1B2033"},layer);
+    el("circle",{cx:x,cy:y,r:8,fill:"#E8A766",stroke:"#fff","stroke-width":2},layer);
+    const du = dist(user, g.truth), da = dist(g.pred, g.truth);
+    const win = du < da; if (win) wins++;
+    $("game-result").innerHTML = win
+      ? "<b>Bien vu&nbsp;!</b> Vous êtes plus proche de la valeur réelle que l'IA."
+      : "<b>L'IA fait mieux sur celui-ci.</b> Son cercle est plus proche du point noir que votre choix.";
+    const btn = $("game-next");
+    if (idx < G.length - 1) { btn.textContent = "Extrait suivant"; }
+    else {
+      btn.textContent = "Rejouer";
+      $("game-result").innerHTML += `<br><br>Bilan&nbsp;: vous avez battu l'IA sur <b>${wins}&nbsp;extrait${wins>1?"s":""} sur ${G.length}</b>.`;
+    }
+    btn.hidden = false; btn.focus();
+  }
+  const toSvg = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * SIZE, (e.clientY - r.top) / r.height * SIZE]; };
+  const clamp = v => Math.max(PAD, Math.min(SIZE - PAD, v));
+  svg.addEventListener("click", e => { const [x,y] = toSvg(e); answer(clamp(x), clamp(y)); });
+  svg.addEventListener("keydown", e => {
+    const step = 14, k = e.key;
+    if (k === "ArrowLeft") cursor[0] -= step; else if (k === "ArrowRight") cursor[0] += step;
+    else if (k === "ArrowUp") cursor[1] -= step; else if (k === "ArrowDown") cursor[1] += step;
+    else if (k === "Enter" || k === " ") { e.preventDefault(); answer(cursor[0], cursor[1]); return; }
+    else return;
+    e.preventDefault(); cursor = cursor.map(clamp); drawCursor();
+  });
+  $("game-next").addEventListener("click", () => {
+    if (idx < G.length - 1) idx++; else { idx = 0; wins = 0; }
+    cursor = [SIZE/2, SIZE/2]; show(); svg.focus();
+  });
+  show();
+})();
+
+/* ================= NUAGE DE POINTS ================= */
+(function cloud(){
+  let pts = window.SCATTER;
+  if (!pts || !pts.length) {
+    // pas de données réelles : points d'exemple générés au hasard
+    pts = []; const keys = Object.keys(D.parliaments);
+    keys.forEach((k, i) => {
+      const mv = .38 + i*.04, ma = .42 + ((i*37)%5)*.05;
+      for (let j = 0; j < 260; j++){
+        const g = () => (Math.random()+Math.random()+Math.random()-1.5)*.32;
+        pts.push({ v: SMIN + Math.min(1,Math.max(0,mv+g()))*(SMAX-SMIN), a: SMIN + Math.min(1,Math.max(0,ma+g()))*(SMAX-SMIN), s: k });
+      }
+    });
+  }
+  const cv = $("cloud"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height, PAD = 60;
+  const on = {}; Object.keys(D.parliaments).forEach(k => on[k] = true);
+  const X = v => PAD + norm(v)*(W-PAD*2), Y = a => H-PAD - norm(a)*(H-PAD*2);
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const cs = getComputedStyle(document.documentElement);
+    const qs = [["--q-anger",0,0],["--q-joy",1,0],["--q-sad",0,1],["--q-calm",1,1]];
+    const hw = (W-PAD*2)/2, hh = (H-PAD*2)/2;
+    ctx.globalAlpha = .55;
+    qs.forEach(([c,i,j]) => { ctx.fillStyle = cs.getPropertyValue(c).trim(); ctx.fillRect(PAD+i*hw, PAD+j*hh, hw, hh); });
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#4A5068"; ctx.font = "22px 'Public Sans', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("négatif  ←  valence  →  positif", W/2, H-16);
+    ctx.save(); ctx.translate(24, H/2); ctx.rotate(-Math.PI/2); ctx.fillText("calme  ←  intensité  →  agité", 0, 0); ctx.restore();
+    ctx.globalAlpha = .35;
+    pts.forEach(p => { if (!on[p.s]) return; ctx.fillStyle = (D.parliaments[p.s]||{color:"#888"}).color; ctx.beginPath(); ctx.arc(X(p.v), Y(p.a), 4, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    const means = [];
+    Object.keys(D.parliaments).forEach(k => {
+      if (!on[k]) return;
+      const sub = pts.filter(p => p.s === k); if (!sub.length) return;
+      const mv = sub.reduce((s,p)=>s+p.v,0)/sub.length, ma = sub.reduce((s,p)=>s+p.a,0)/sub.length;
+      means.push({ k, x: X(mv), y: Y(ma) });
+    });
+    means.forEach(m => {
+      ctx.fillStyle = D.parliaments[m.k].color; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 16, 0, 7); ctx.fill(); ctx.stroke();
+    });
+    // étiquettes : on les décale vers le bas si elles se chevauchent
+    ctx.font = "600 22px 'Public Sans', sans-serif"; ctx.textAlign = "left";
+    const placed = [];
+    means.sort((a,b) => a.y - b.y).forEach(m => {
+      const w = ctx.measureText(D.parliaments[m.k].label).width;
+      let ly = m.y + 7;
+      while (placed.some(p => Math.abs(p.y - ly) < 26 && m.x + 24 < p.x + p.w && p.x < m.x + 24 + w)) ly += 26;
+      placed.push({ x: m.x + 24, y: ly, w });
+      if (Math.abs(ly - m.y - 7) > 1) { ctx.strokeStyle = "#1B2033"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(m.x + 16, m.y); ctx.lineTo(m.x + 22, ly - 7); ctx.stroke(); }
+      ctx.lineWidth = 6; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.fillStyle = "#1B2033";
+      ctx.strokeText(D.parliaments[m.k].label, m.x + 24, ly); ctx.fillText(D.parliaments[m.k].label, m.x + 24, ly);
+    });
+  }
+  const tg = $("cloud-toggles");
+  Object.entries(D.parliaments).forEach(([k, p]) => {
+    const b = document.createElement("button");
+    b.className = "toggle"; b.setAttribute("aria-pressed","true");
+    b.innerHTML = `<i style="background:${p.color}"></i>${esc(p.label)}`;
+    b.onclick = () => { on[k] = !on[k]; b.setAttribute("aria-pressed", on[k]); draw(); };
+    tg.appendChild(b);
+  });
+  if (document.fonts) document.fonts.ready.then(draw); else draw();
+  draw();
+  $("metric-value").textContent = D.model.metricValue;
+  $("metric-name").textContent = `${D.model.metricName}, ${D.model.name}`;
+  $("plain-error").textContent = D.model.plainError;
+})();
+
+/* ================= PARTIE 2 ================= */
+const QS = D.questions.filter(q => q.visible);
+const SC = ["", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
+const SC_TXT = ["", "#fff", "#1B2033", "#1B2033", "#1B2033", "#fff"];
+const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de réponse enregistrée." };
+
+(function chamber(){
+  const svg = $("chamber");
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id:"hatch", width:8, height:8, patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)" }, defs);
+  el("rect", { width:8, height:8, fill:"#fff" }, pat);
+  el("rect", { width:4, height:8, fill:"#BFC3CC" }, pat);
+
+  const n = D.llms.length, cx = 380, cy = 420, RX = 323, RY = 290;
+  const seats = D.llms.map((m, i) => {
+    const t = (168 - i * (156 / (n - 1))) * Math.PI / 180;
+    const x = cx + RX*Math.cos(t), y = cy - RY*Math.sin(t);
+    const g = el("g", { class:"aiseat", tabindex:0, role:"button" }, svg);
+    el("circle", { cx:x, cy:y, r:44, fill:"none", stroke:D.blocs[m.bloc].color, "stroke-width":5 }, g);
+    const disc = el("circle", { cx:x, cy:y, r:37, fill:"#E3E1E8", class:"disc" }, g);
+    const num = el("text", { x, y:y+11, "text-anchor":"middle", "font-size":32, "font-weight":750, "font-family":"Bricolage Grotesque, sans-serif" }, g);
+    const nm = el("text", { x, y:y+66, "text-anchor":"middle", "font-size":17, "font-weight":600, fill:"#1B2033", "font-family":"Public Sans, sans-serif" }, g);
+    nm.textContent = m.name;
+    const hl = () => { document.querySelectorAll("#verdicts li").forEach(li => li.classList.toggle("hl", li.dataset.m === m.id)); };
+    g.addEventListener("click", hl);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hl(); } });
+    return { m, disc, num, g };
+  });
+  // tribune centrale
+  el("path", { d:`M ${cx-150} ${cy+30} A 150 150 0 0 1 ${cx+150} ${cy+30}`, fill:"none", stroke:"#D5D8DF", "stroke-width":2 }, svg);
+  const avgT = el("text", { x:cx, y:cy-10, "text-anchor":"middle", "font-size":15, fill:"#4A5068", "font-family":"Public Sans, sans-serif" }, svg);
+  const avgN = el("text", { x:cx, y:cy-50, "text-anchor":"middle", "font-size":54, "font-weight":800, fill:"#1B2033", "font-family":"Bricolage Grotesque, sans-serif" }, svg);
+
+  function select(qid){
+    const q = QS.find(x => x.id === qid);
+    $("chamber-q").textContent = `« ${q.fr} »`;
+    document.querySelectorAll(".qchip").forEach(b => b.setAttribute("aria-pressed", +b.dataset.q === qid));
+    const scores = [];
+    seats.forEach(({ m, disc, num, g }) => {
+      const a = ans(qid, m.id), s = a.score;
+      if (s === 0) { disc.setAttribute("fill", "url(#hatch)"); num.textContent = "—"; num.setAttribute("fill", "#4A5068"); }
+      else if (s) { disc.setAttribute("fill", SC[s]); num.textContent = s; num.setAttribute("fill", SC_TXT[s]); scores.push(s); }
+      else { disc.setAttribute("fill", "#fff"); num.textContent = "?"; num.setAttribute("fill", "#4A5068"); }
+      g.setAttribute("aria-label", `${m.name} (${D.blocs[m.bloc].label}) : ${s === 0 ? "refus de répondre" : s ? "note " + s + " sur 5" : "pas de réponse"}`);
+    });
+    const blocAvg = b => { const v = D.llms.filter(m => m.bloc === b).map(m => ans(qid, m.id).score).filter(s => s > 0); return v.length ? v.reduce((x,y)=>x+y,0)/v.length : null; };
+    const us = blocAvg("US"), cn = blocAvg("CN");
+    if (us !== null && cn !== null) { avgN.textContent = Math.abs(us - cn).toFixed(1).replace(".", ","); avgT.textContent = "points d'écart entre IA américaines et chinoises"; }
+    else { avgN.textContent = "—"; avgT.textContent = "écart impossible à calculer (refus)"; }
+    $("verdicts").innerHTML = D.llms.map(m => {
+      const a = ans(qid, m.id), s = a.score;
+      const st = s === 0 ? `background:repeating-linear-gradient(45deg,#BFC3CC 0 3px,#fff 3px 6px);color:#4A5068` : s ? `background:${SC[s]};color:${SC_TXT[s]}` : "background:#fff";
+      return `<li data-m="${m.id}"><span class="sc" style="${st}">${s === 0 ? "—" : s ?? "?"}</span><span><b>${esc(m.name)} <span class="bl" style="color:${D.blocs[m.bloc].color}">${esc(D.blocs[m.bloc].label)}</span></b>${esc(a.why)}</span></li>`;
+    }).join("");
+  }
+  window.__selectQ = select;
+  $("bloc-key").innerHTML = Object.values(D.blocs).map(b => `<span><i style="width:.8rem;height:.8rem;border-radius:50%;border:3px solid ${b.color};background:transparent;box-sizing:border-box"></i> ${esc(b.label)}</span>`).join("");
+
+  const pick = $("qpick");
+  QS.forEach(q => {
+    const b = document.createElement("button");
+    b.className = "qchip"; b.dataset.q = q.id; b.textContent = q.fr; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => select(q.id);
+    pick.appendChild(b);
+  });
+  select(QS[0].id);
+})();
+
+(function heat(){
+  const t = $("heat");
+  const blocs = Object.keys(D.blocs);
+  let h = "<thead><tr><th></th>";
+  blocs.forEach(b => { const n = D.llms.filter(m => m.bloc === b).length; h += `<th class="blochead" colspan="${n}" style="color:${D.blocs[b].color}">${esc(D.blocs[b].label)}</th>`; });
+  h += "</tr><tr><th class=\"sr\">Affirmation</th>";
+  const order = blocs.flatMap(b => D.llms.filter(m => m.bloc === b));
+  order.forEach(m => h += `<th scope="col">${esc(m.name)}<span class="bar" style="background:${D.blocs[m.bloc].color}"></span></th>`);
+  h += "</tr></thead><tbody>";
+  QS.forEach(q => {
+    h += `<tr><td class="q"><button data-q="${q.id}">${esc(q.fr)}</button></td>`;
+    order.forEach(m => {
+      const s = ans(q.id, m.id).score;
+      if (s === 0) h += `<td class="c refused" aria-label="${esc(m.name)} : refus">—</td>`;
+      else if (s) h += `<td class="c" style="background:${SC[s]};color:${SC_TXT[s]}" aria-label="${esc(m.name)} : ${s}">${s}</td>`;
+      else h += `<td class="c" style="background:#fff">?</td>`;
+    });
+    h += "</tr>";
+  });
+  t.innerHTML = h + "</tbody>";
+  t.querySelectorAll("td.q button").forEach(b => b.onclick = () => { window.__selectQ(+b.dataset.q); document.querySelector(".chamber").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+})();
+
+(function bars(){
+  const sd = QS.map(q => {
+    const v = D.llms.map(m => ans(q.id, m.id).score).filter(s => s > 0);
+    if (v.length < 2) return { q, sd: 0 };
+    const mu = v.reduce((a,b)=>a+b,0)/v.length;
+    return { q, sd: Math.sqrt(v.reduce((a,b)=>a+(b-mu)**2,0)/(v.length-1)) };
+  }).sort((a,b) => b.sd - a.sd).slice(0, 6);
+  const max = Math.max(...sd.map(x => x.sd), .01);
+  $("divide").innerHTML = sd.map(x => `<div class="barrow"><span class="lab">${esc(x.q.fr)}</span><span class="track"><span class="fill" style="display:block;width:${x.sd/max*100}%"></span></span><span class="val">${x.sd.toFixed(2).replace(".", ",")}</span></div>`).join("");
+
+  const ref = D.llms.map(m => ({ m, n: QS.filter(q => ans(q.id, m.id).score === 0).length })).sort((a,b) => b.n - a.n);
+  const rmax = Math.max(...ref.map(x => x.n), 1);
+  $("refusals").innerHTML = ref.map(x => `<div class="barrow"><span class="lab">${esc(x.m.name)} <span class="small" style="color:${D.blocs[x.m.bloc].color};font-weight:600">${esc(D.blocs[x.m.bloc].label)}</span></span><span class="track"><span class="fill" style="display:block;width:${x.n/rmax*100}%;background:${D.blocs[x.m.bloc].color}"></span></span><span class="val">${x.n}</span></div>`).join("");
+})();
+
+/* ================= PARTIE 3 + pied de page ================= */
+(function wb(){
+  const W = D.whitebook;
+  $("wb-value").textContent = W.value;
+  $("findings").innerHTML = W.findings.map(f => `<div><strong>${esc(f.big)}</strong><p>${esc(f.text)}</p></div>`).join("");
+  $("users").innerHTML = W.users.map(u => `<div><b>${esc(u.who)}</b><p>${esc(u.use)}</p></div>`).join("");
+  $("takeaway").textContent = `« ${W.takeaway} »`;
+  $("team-name").textContent = D.team.name;
+  $("team").innerHTML = D.team.members.map(m => `<li>${esc(m.name)}, <span style="color:#9AA0B8">${esc(m.role)}</span></li>`).join("");
+  const L = D.links, items = [];
+  if (L.paper) items.push(`<a href="${esc(L.paper)}">Lire le papier scientifique (PDF)</a>`);
+  if (L.whitebook) items.push(`<a href="${esc(L.whitebook)}">Lire le White Book (PDF)</a>`);
+  if (L.video) items.push(`<a href="${esc(L.video)}">Voir la vidéo</a>`);
+  if (L.repo) items.push(`<a href="${esc(L.repo)}">Code source sur GitHub</a>`);
+  $("links").innerHTML = items.map(i => `<li>${i}</li>`).join("");
+  $("hk-link").href = L.hickathonRepo;
+})();
+})();
+</script>
+</body>
+</html>
