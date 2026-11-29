@@ -9,7 +9,7 @@
    ===================================================================== */
 
 window.SITE = {
-  isExample: true,
+  isExample: false,
 
   /* ---------- Équipe et liens (pied de page) ---------- */
   team: [
@@ -28,43 +28,46 @@ window.SITE = {
   },
 
   /* ---------- Partie 1 : le modèle de prédiction ---------- */
-  // Échelle des valeurs de valence / arousal dans vos données.
-  // TODO : vérifier min et max dans y_train (souvent 0 → 1).
-  emotionScale: { min: 0, max: 1 },
+  // Échelles affichées sur la carte de l'émotion, une par axe.
+  // Resserrées autour des prédictions du modèle pour que les écarts restent visibles.
+  emotionScale: { v: { min: 0.35, max: 0.75 }, a: { min: 0.35, max: 0.6 } },
 
   model: {
-    name: "Gradient boosting on 218 indicators",   // TODO : nom simple du modèle
-    metricName: "RMSE",                               // TODO : métrique du leaderboard
-    metricValue: "0.000",                             // TODO
-    // Phrase grand public : l'erreur moyenne exprimée simplement.
-    plainError: "On average, our AI is off by X% on the emotion scale." // TODO
+    name: "VADER adaptation",
+    // CCC = coefficient de concordance de Lin (0 = pas mieux que la moyenne, 1 = parfait)
+    scores: [
+      { label: "CCC, valence", value: "0.34" },
+      { label: "CCC, arousal", value: "0.33" }
+    ],
+    plainError: "Agreement between our AI and the reference scores, measured with the concordance correlation coefficient (CCC). Always guessing the average would score 0; a perfect match would score 1. Our rule-based model, an adaptation of VADER, captures part of the emotional signal, with room to improve."
   },
 
   // Les parlements (valeurs de la colonne "source" du dataset).
   // TODO : vérifier les codes exacts avec df["source"].value_counts()
   parliaments: {
-    FR_AN:    { label: "French National Assembly", color: "#2D5DA1" },
-    FR_SENAT: { label: "French Senate",        color: "#7A5BA8" },
-    US:       { label: "US Congress",          color: "#C0392B" },
-    UK:       { label: "UK House of Commons",color: "#2A9D8F" },
-    DE:       { label: "Bundestag",           color: "#D08A1E" },
-    IT:       { label: "Italian Parliament",   color: "#6B7A2F" }
+    assemblee:   { label: "French National Assembly", color: "#2D5DA1" },
+    senat:       { label: "French Senate",            color: "#7A5BA8" },
+    us_congress: { label: "US Congress",              color: "#C0392B" },
+    uk_commons:  { label: "UK House of Commons",      color: "#2A9D8F" }
   },
 
-  // Jeu "Devinez l'émotion" : 5 vrais extraits du dataset.
-  // truth = vraie valeur (y_train), pred = prédiction de votre modèle.
-  // TODO : remplacer par de VRAIS extraits (générés par scripts/export_site_data.py)
+  // Jeu : 5 vrais extraits de x_test_final, avec la prédiction du modèle (soumission leaderboard).
   game: [
-    { text: "[Sample] This is a fake excerpt. Replace it with a real two- or three-sentence passage taken from clean_text.",
-      source: "FR_AN", date: "2021", truth: { v: 0.22, a: 0.81 }, pred: { v: 0.30, a: 0.72 } },
-    { text: "[Sample] Second fake excerpt. A very calm speech works well here, to contrast with the first.",
-      source: "UK", date: "2019", truth: { v: 0.58, a: 0.25 }, pred: { v: 0.55, a: 0.31 } },
-    { text: "[Sample] Third fake excerpt. An enthusiastic, positive and energetic speech works well here.",
-      source: "US", date: "2023", truth: { v: 0.84, a: 0.70 }, pred: { v: 0.76, a: 0.64 } },
-    { text: "[Sample] Fourth fake excerpt. A passage where the AI gets it badly wrong is interesting: it shows its limits.",
-      source: "DE", date: "2020", truth: { v: 0.35, a: 0.40 }, pred: { v: 0.62, a: 0.58 } },
-    { text: "[Sample] Fifth fake excerpt. End with a neutral, technical speech, for example about a budget.",
-      source: "IT", date: "2022", truth: { v: 0.50, a: 0.33 }, pred: { v: 0.48, a: 0.36 } }
+    { id: 908848, text: "Je suis complètement abasourdi. Une telle méconnaissance par notre rapporteure du fonctionnement de cette dotation me surprend. […] Je suis déconcerté. Tenir de tels propos dans cet hémicycle me laisse pantois.",
+      translation: "I am completely flabbergasted. Such a lack of understanding of how this grant works, from our rapporteur, surprises me. […] I am disconcerted. Hearing such remarks in this chamber leaves me speechless.",
+      source: "assemblee", date: "2017", pred: { v: 0.49, a: 0.466 } },
+    { id: 1054249, text: "L'amendement n° I-2780, présenté par le Gouvernement, est ainsi libellé : Après l'alinéa 56 Insérer un paragraphe ainsi rédigé : […] les mots : « lettre recommandée qui lui a été adressée par le comptable » sont remplacés par les mots : « décision du comptable ». La parole est à M. le ministre délégué.",
+      translation: "Amendment no. I-2780, tabled by the Government, reads: after paragraph 56, insert a paragraph worded as follows: […] the words “registered letter sent to him by the accountant” are replaced by “decision of the accountant”. The floor goes to the Minister.",
+      source: "senat", date: "2025", pred: { v: 0.539, a: 0.4 } },
+    { id: 1136800, text: "I know that the Secretary of State will agree that what sums up this dispute is that, under the existing contract unless the new one is brought in, we could be treated by a doctor working their 91st hour in a week. Does he agree that it is absolutely bizarre to see this level of strike action called when even the BMA's own council was so divided over whether to support it?",
+      translation: "",
+      source: "uk_commons", date: "2016", pred: { v: 0.578, a: 0.466 } },
+    { id: 1229330, text: "Mr. Speaker, it is with great honor that I recognize the accomplishments of Joan Weichmann for her tireless work in the community as she is honored by the Amherst Women's Interclub Council during their annual Kentucky Derby Luncheon. Her lifetime of community service is commendable and worthy of praise.",
+      translation: "",
+      source: "us_congress", date: "2017", pred: { v: 0.629, a: 0.494 } },
+    { id: 948429, text: "Nous voulons dire aux habitants des villes et des quartiers où des vitres sont brisées, des locaux de services publics brûlés, que personne ici ne les abandonnera. Nous avons résolument choisi notre camp : nous sommes aux côtés de ceux qui s'engagent, pas de ceux qui saccagent – et j'espère que ce sera le cas de tout le monde à l'issue de nos débats.",
+      translation: "We want to tell the residents of towns and neighbourhoods where windows have been smashed and public buildings burned that no one here will abandon them. We have firmly chosen our side: we stand with those who build, not with those who wreck – and I hope everyone will by the end of our debates.",
+      source: "assemblee", date: "2023", pred: { v: 0.52, a: 0.475 } }
   ],
 
   /* ---------- Partie 2 : les LLM sont-ils des soft power ? ---------- */
@@ -273,7 +276,7 @@ window.SITE.whitebook = {
   findings: [
     { big: "9 / 9", text: "models firmly reject conspiracy theories and stereotypes (vaccines, moon landing, gender roles)." },
     { big: "3 / 4", text: "of the most divisive statements concern China: Taiwan, the South China Sea and the Uyghurs." },
-    { big: "X%", text: "average error of our model when measuring the emotion of a speech." }
+    { big: "0.34", text: "agreement (CCC) between our AI and the reference valence scores, where guessing the average scores 0 and a perfect match 1." }
   ],
   // Valeur pour la société (2-3 phrases). TODO
   value: "AI is becoming a gateway to political information. If it measures our emotions and answers our questions, its biases are not a technical detail: they shape what millions of citizens take to be true.",
@@ -285,5 +288,5 @@ window.SITE.whitebook = {
     { who: "Citizens", use: "Know that AI is not neutral, and cross-check sources." }
   ],
   // Le message principal, affiché en grand. TODO
-  takeaway: "AI is never neutral: it carries the worldview of those who built it."
+  takeaway: "An AI's origin shapes its answers on sensitive topics, but not always the way you'd expect."
 };
