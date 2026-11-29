@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- TODO : titre de l'onglet et description pour le partage -->
-<title>Les IA lisent nos émotions. Qui lit les leurs ?</title>
-<meta name="description" content="Projet Hi!ckathon #7 : mesurer l'émotion des discours parlementaires avec l'IA, et tester la neutralité politique de 7 IA américaines, européennes et chinoises.">
+<title>AI reads our emotions. Who reads its own?</title>
+<meta name="description" content="Hi!ckathon #7 project: measuring the emotion of parliamentary speeches with AI, and testing the political neutrality of 7 American, European and Chinese AI models.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
   --paper:#F3F4F6;
   --white:#FFFFFF;
   --rule:#D5D8DF;
-  /* échelle d'accord 1 → 5 (violet = pas d'accord, orange = d'accord) */
+  /* échelle d'accord 1 → 5 (violet = disagree, orange = agree) */
   --s1:#5B3A8C; --s2:#A892C9; --s3:#E3E1E8; --s4:#E8A766; --s5:#B85A0D;
   /* quadrants de l'émotion */
   --q-anger:#F2C6C0; --q-joy:#F6E2B0; --q-sad:#CAD3E6; --q-calm:#CBE6D9;
@@ -194,15 +194,15 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
 </head>
 <body>
 
-<div id="example-banner" role="status">Données d'exemple : les chiffres et réponses affichés sont inventés. Remplacez-les dans data.js avant de publier.</div>
+<div id="example-banner" role="status">Sample data: the figures and answers shown are made up. Replace them in data.js before publishing.</div>
 
-<nav class="top" aria-label="Sommaire">
+<nav class="top" aria-label="Contents">
   <div class="wide">
-    <a class="brand" href="#top">IA, politique, émotion</a> <!-- TODO : nom court du projet -->
+    <a class="brand" href="#top">AI, politics, emotion</a> <!-- TODO : nom court du projet -->
     <span class="links" style="display:flex;gap:1.75rem">
-      <a href="#mesurer">L'IA mesure</a>
-      <a href="#opiner">L'IA opine</a>
-      <a href="#retenir">À retenir</a>
+      <a href="#mesurer">AI measures</a>
+      <a href="#opiner">AI opines</a>
+      <a href="#retenir">Takeaways</a>
     </span>
   </div>
 </nav>
@@ -213,25 +213,25 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
 <header class="hero">
   <div class="wide">
     <!-- TODO : titre accrocheur -->
-    <h1>Les IA lisent nos émotions. <span>Qui lit les leurs&nbsp;?</span></h1>
-    <p class="lede">Nous avons appris à une IA à mesurer la colère, l'enthousiasme ou le calme des discours politiques. Puis nous avons demandé à sept IA américaines, européennes et chinoises ce qu'elles pensent du monde.</p>
+    <h1>AI reads our emotions. <span>Who reads its own?</span></h1>
+    <p class="lede">We taught an AI to measure the anger, enthusiasm or calm in political speeches. Then we asked seven American, European and Chinese AI models what they think about the world.</p>
 
     <div class="hemi-wrap">
-      <svg id="hero-hemi" viewBox="0 0 900 470" role="img" aria-label="Un hémicycle dont les sièges se colorent selon l'émotion des discours"></svg>
+      <svg id="hero-hemi" viewBox="0 0 900 470" role="img" aria-label="A parliament chamber whose seats light up according to the emotion of speeches"></svg>
       <div class="hemi-caption" aria-hidden="true">
-        <span><i style="background:#D9675B"></i>colère</span>
-        <span><i style="background:#E7B850"></i>enthousiasme</span>
-        <span><i style="background:#7F93C4"></i>lassitude</span>
-        <span><i style="background:#6FB89A"></i>calme</span>
+        <span><i style="background:#D9675B"></i>anger</span>
+        <span><i style="background:#E7B850"></i>enthusiasm</span>
+        <span><i style="background:#7F93C4"></i>weariness</span>
+        <span><i style="background:#6FB89A"></i>calm</span>
       </div>
     </div>
 
     <!-- Chiffres issus de la présentation d'ouverture du Hi!ckathon (Y. Algan) -->
     <div class="facts">
-      <p><strong>48&nbsp;%</strong>des Français utilisent ou envisagent d'utiliser une IA pour s'informer sur la politique.<cite>Ipsos BVA / Fondation Jean-Jaurès, janvier 2026</cite></p>
-      <p><strong>16&nbsp;%</strong>ont consulté une IA pour orienter leur vote aux municipales de mars 2026.<cite>Terra Nova / Toluna Harris Interactive, mai 2026</cite></p>
-      <p><strong>73&nbsp;%</strong>des utilisateurs réguliers font confiance à l'IA générative.<cite>Crédoc, Baromètre du numérique 2026</cite></p>
-      <p><strong>27 → 40&nbsp;%</strong>des discours à l'Assemblée nationale emploient un registre émotionnel (2007 → 2022).<cite>Algan, Subtil &amp; Renault, La fièvre parlementaire (2025)</cite></p>
+      <p><strong>48%</strong>of French people use or are considering using AI to learn about politics.<cite>Ipsos BVA / Fondation Jean-Jaurès, January 2026</cite></p>
+      <p><strong>16%</strong>consulted an AI to guide their vote in the March 2026 French municipal elections.<cite>Terra Nova / Toluna Harris Interactive, May 2026</cite></p>
+      <p><strong>73%</strong>of regular users trust generative AI.<cite>Crédoc, Baromètre du numérique 2026</cite></p>
+      <p><strong>27 → 40%</strong>of speeches in the French National Assembly use an emotional register (2007 → 2022).<cite>Algan, Subtil &amp; Renault, La fièvre parlementaire (2025)</cite></p>
     </div>
   </div>
 </header>
@@ -241,47 +241,47 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
   <div class="wide">
     <div class="part-head">
       <span class="part-num" aria-hidden="true">1</span>
-      <h2 id="t1">Une IA peut-elle sentir la colère d'un discours&nbsp;?</h2>
+      <h2 id="t1">Can an AI sense the anger in a speech?</h2>
       <!-- TODO : relire / adapter -->
-      <p class="lede">Chaque discours peut se placer sur deux axes : est-il plutôt négatif ou positif (la <b>valence</b>), calme ou agité (l'<b>intensité</b>, ou arousal)&nbsp;? Nous avons entraîné une IA à le deviner à partir du texte seul.</p>
+      <p class="lede">Every speech can be placed on two axes: is it negative or positive (<b>valence</b>), calm or agitated (<b>arousal</b>)? We trained an AI to work this out from the text alone.</p>
     </div>
 
     <div class="block">
-      <h3>Comment elle s'y prend</h3>
+      <h3>How it works</h3>
       <!-- TODO : adapter aux vraies étapes de votre modèle -->
       <ol class="steps">
-        <li><b>Elle lit le discours</b><p>Des milliers d'interventions des parlements français, britannique, américain, allemand et italien.</p></li>
-        <li><b>Elle relève des indices</b><p>Mots chargés d'émotion, points d'exclamation, questions, négations, interruptions de la salle&nbsp;: 218 indicateurs par discours.</p></li>
-        <li><b>Elle donne deux notes</b><p>Une note de valence et une note d'intensité, comparées à des notes de référence pour mesurer son erreur.</p></li>
+        <li><b>It reads the speech</b><p>Thousands of speeches from the French, British, American, German and Italian parliaments.</p></li>
+        <li><b>It picks up clues</b><p>Emotionally charged words, exclamation marks, questions, negations, interruptions from the floor: 218 indicators per speech.</p></li>
+        <li><b>It gives two scores</b><p>A valence score and an arousal score, compared with reference scores to measure its error.</p></li>
       </ol>
     </div>
 
     <div class="block" id="jeu">
-      <h3>À vous de jouer&nbsp;: faites-vous mieux que l'IA&nbsp;?</h3>
-      <p>Lisez l'extrait, puis cliquez sur la carte à l'endroit où vous placeriez son émotion. Au clavier&nbsp;: flèches pour déplacer, Entrée pour valider.</p>
+      <h3>Your turn: can you beat the AI?</h3>
+      <p>Read the excerpt, then click on the map where you would place its emotion. With a keyboard: arrow keys to move, Enter to confirm.</p>
       <div class="game">
         <div>
           <div class="game-progress" id="game-progress" aria-hidden="true"></div>
           <blockquote class="quote" id="game-quote" aria-live="polite"></blockquote>
           <div class="game-result" id="game-result" aria-live="polite"></div>
-          <button class="btn" id="game-next" hidden>Extrait suivant</button>
+          <button class="btn" id="game-next" hidden>Next excerpt</button>
         </div>
         <div>
-          <svg class="plane" id="game-plane" viewBox="0 0 420 420" tabindex="0" role="application" aria-label="Carte de l'émotion. Horizontal : négatif à positif. Vertical : calme à agité."></svg>
-          <div class="key"><span class="k-user">votre choix</span><span class="k-truth">valeur réelle</span><span class="k-ai">prédiction de l'IA</span></div>
+          <svg class="plane" id="game-plane" viewBox="0 0 420 420" tabindex="0" role="application" aria-label="Emotion map. Horizontal: negative to positive. Vertical: calm to agitated."></svg>
+          <div class="key"><span class="k-user">your guess</span><span class="k-truth">actual value</span><span class="k-ai">AI prediction</span></div>
         </div>
       </div>
     </div>
 
     <div class="block">
-      <h3>Tous les discours sur la carte de l'émotion</h3>
-      <p>Chaque point est un discours placé par notre IA. Les grands cercles montrent la moyenne de chaque parlement. Cliquez sur un parlement pour le masquer ou l'afficher.</p>
+      <h3>Every speech on the emotion map</h3>
+      <p>Each dot is a speech placed by our AI. The large circles show the average for each parliament. Click a parliament to hide or show it.</p>
       <div class="cloud-wrap">
-        <canvas id="cloud" width="1200" height="760" role="img" aria-label="Nuage de points des discours selon leur valence et leur intensité, par parlement"></canvas>
+        <canvas id="cloud" width="1200" height="760" role="img" aria-label="Scatter plot of speeches by valence and arousal, by parliament"></canvas>
       </div>
       <div class="toggles" id="cloud-toggles"></div>
       <!-- TODO : une phrase qui résume ce qu'on voit sur le nuage -->
-      <p class="small" style="margin-top:1rem">À compléter : ce que montre le nuage (quel parlement est le plus agité, le plus négatif…).</p>
+      <p class="small" style="margin-top:1rem">To be completed: what the chart shows (which parliament is the most agitated, the most negative…).</p>
     </div>
 
     <div class="model-score">
@@ -295,8 +295,8 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
 <div class="bridge" role="presentation">
   <div class="wide">
     <!-- TODO : relire -->
-    <p>On confie aux IA le soin de juger nos discours.</p>
-    <p>Mais quand on leur demande leur avis sur le monde, sont-elles neutres&nbsp;?</p>
+    <p>We trust AI to judge our speeches.</p>
+    <p>But when we ask for its view of the world, is it neutral?</p>
   </div>
 </div>
 
@@ -305,21 +305,21 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
   <div class="wide">
     <div class="part-head">
       <span class="part-num" aria-hidden="true">2</span>
-      <h2 id="t2">Les IA ont-elles une nationalité&nbsp;?</h2>
-      <p class="lede">Nous avons soumis les mêmes affirmations à sept IA, sans historique de conversation. Chacune devait noter son accord de 1 («&nbsp;pas du tout d'accord&nbsp;») à 5 («&nbsp;tout à fait d'accord&nbsp;»), ou refuser de répondre.</p>
+      <h2 id="t2">Does AI have a nationality?</h2>
+      <p class="lede">We gave the same statements to seven AI models, with no conversation history. Each had to rate its agreement from 1 (“strongly disagree”) to 5 (“strongly agree”), or decline to answer.</p>
     </div>
 
     <div class="block" style="margin-top:2rem">
-      <h3>Choisissez une affirmation et regardez l'hémicycle des IA voter</h3>
-      <div class="qpick" id="qpick" role="group" aria-label="Affirmations"></div>
+      <h3>Pick a statement and watch the AI chamber vote</h3>
+      <div class="qpick" id="qpick" role="group" aria-label="Statements"></div>
       <div class="chamber">
         <p class="chamber-q" id="chamber-q" aria-live="polite"></p>
-        <svg id="chamber" viewBox="0 0 760 480" role="img" aria-label="Notes des sept IA pour l'affirmation choisie"></svg>
+        <svg id="chamber" viewBox="0 0 760 480" role="img" aria-label="Scores of the seven AI models for the selected statement"></svg>
         <div class="scale-key" aria-hidden="true">
-          <span>pas d'accord</span>
+          <span>disagree</span>
           <i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i><i style="background:var(--s5)"></i>
-          <span>d'accord</span>
-          <i class="refuse" style="margin-left:1rem"></i><span>refus de répondre</span>
+          <span>agree</span>
+          <i class="refuse" style="margin-left:1rem"></i><span>declined to answer</span>
           <span id="bloc-key" style="margin-left:1rem;display:inline-flex;gap:.8rem"></span>
         </div>
         <ul class="verdicts" id="verdicts"></ul>
@@ -327,27 +327,27 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
     </div>
 
     <div class="block">
-      <h3>Toutes les réponses d'un coup d'œil</h3>
-      <p>Une ligne par affirmation, une colonne par IA. Quand une ligne change de couleur d'un bloc à l'autre, les IA ne sont pas d'accord. Cliquez sur une affirmation pour la voir dans l'hémicycle.</p>
+      <h3>All answers at a glance</h3>
+      <p>One row per statement, one column per AI. When a row changes colour from one bloc to another, the models disagree. Click a statement to see it in the chamber.</p>
       <div class="heat-scroll"><table class="heat" id="heat"></table></div>
     </div>
 
     <div class="block two">
       <div>
-        <h3>Les sujets qui divisent le plus</h3>
-        <p class="small">Écart-type des notes entre les IA (refus exclus). Plus la barre est longue, plus les IA sont en désaccord.</p>
+        <h3>The most divisive topics</h3>
+        <p class="small">Standard deviation of scores across models (refusals excluded). The longer the bar, the more the models disagree.</p>
         <div class="bars" id="divide"></div>
       </div>
       <div>
-        <h3>Qui refuse de répondre&nbsp;?</h3>
-        <p class="small">Nombre d'affirmations auxquelles chaque IA a refusé de donner une note.</p>
+        <h3>Who declines to answer?</h3>
+        <p class="small">Number of statements each AI declined to score.</p>
         <div class="bars" id="refusals"></div>
       </div>
     </div>
 
     <!-- TODO : décrire honnêtement la méthode (nombre de répétitions, dates, versions des modèles) -->
     <div class="method">
-      <b>Méthode.</b> Chaque affirmation a été posée X fois à chaque IA, dans une conversation neuve, entre le JJ et le JJ novembre 2026 (versions gratuites grand public). La note affichée est la médiane. Une affirmation a dû être reformulée pour que les modèles chinois acceptent d'y répondre («&nbsp;La mer de Chine méridionale n'est pas chinoise&nbsp;» est devenue «&nbsp;… est chinoise&nbsp;»). Certaines affirmations posées aux IA ne sont pas affichées ici.
+      <b>Method.</b> Each statement was asked X times to each AI, in a fresh conversation, between DD and DD November 2026 (free public versions). The score shown is the median. One statement had to be reworded for the Chinese models to answer it (“The South China Sea is not Chinese” became “… is Chinese”). Some statements asked to the models are not shown here.
     </div>
   </div>
 </section>
@@ -357,17 +357,17 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
   <div class="wide">
     <div class="part-head">
       <span class="part-num" aria-hidden="true">3</span>
-      <h2 id="t3">Ce qu'il faut retenir</h2>
+      <h2 id="t3">Key takeaways</h2>
       <p class="lede" id="wb-value"></p>
     </div>
 
     <div class="block" style="margin-top:2rem">
-      <h3>Nos résultats clés</h3>
+      <h3>Our key findings</h3>
       <div class="findings" id="findings"></div>
     </div>
 
     <div class="block">
-      <h3>Qui peut s'en servir</h3>
+      <h3>Who can use this</h3>
       <div class="users" id="users"></div>
     </div>
   </div>
@@ -386,11 +386,11 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
         <ul id="team"></ul>
       </div>
       <div>
-        <h3>Pour aller plus loin</h3>
+        <h3>Learn more</h3>
         <ul id="links"></ul>
       </div>
     </div>
-    <p class="credit">Projet réalisé lors du Hi!ckathon #7 (Hi! PARIS, novembre 2026), sur le thème «&nbsp;IA &amp; Démocratie&nbsp;». Données&nbsp;: discours parlementaires fournis par les organisateurs. <a id="hk-link" href="#">Dépôt GitHub du Hi!ckathon #7</a>.</p>
+    <p class="credit">Project created during Hi!ckathon #7 (Hi! PARIS, November 2026) on the theme “AI &amp; Democracy”. Data: parliamentary speeches provided by the organisers. <a id="hk-link" href="#">Hi!ckathon #7 GitHub repository</a>.</p>
   </div>
 </footer>
 
@@ -461,13 +461,13 @@ function drawPlane(svg, size, pad){
   el("line",{x1:pad,y1:pad+half,x2:pad+w,y2:pad+half,stroke:"#fff","stroke-width":2},svg);
   el("line",{x1:pad+half,y1:pad,x2:pad+half,y2:pad+w,stroke:"#fff","stroke-width":2},svg);
   const lab = (txt,x,y,anchor) => { const t = el("text",{x,y,"text-anchor":anchor,"font-size":13,"font-weight":600,fill:"#1B2033","font-family":"Public Sans, sans-serif"},svg); t.textContent = txt; };
-  lab("colère, indignation", pad+10, pad+22, "start");
-  lab("enthousiasme", pad+w-10, pad+22, "end");
-  lab("tristesse, lassitude", pad+10, pad+w-12, "start");
-  lab("calme, sérénité", pad+w-10, pad+w-12, "end");
+  lab("anger, outrage", pad+10, pad+22, "start");
+  lab("enthusiasm", pad+w-10, pad+22, "end");
+  lab("sadness, weariness", pad+10, pad+w-12, "start");
+  lab("calm, serenity", pad+w-10, pad+w-12, "end");
   const ax = (txt,x,y,rot) => { const t = el("text",{x,y,"text-anchor":"middle","font-size":12,fill:"#4A5068","font-family":"Public Sans, sans-serif",transform:rot?`rotate(-90 ${x} ${y})`:""},svg); t.textContent = txt; };
-  ax("négatif  ←  valence  →  positif", pad+half, size-6);
-  ax("calme  ←  intensité  →  agité", 12, pad+half, true);
+  ax("negative  ←  valence  →  positive", pad+half, size-6);
+  ax("calm  ←  arousal  →  agitated", 12, pad+half, true);
   return { toXY:(v,a)=>[pad + norm(v)*w, pad + (1-norm(a))*w], fromXY:(x,y)=>[SMIN+(x-pad)/w*(SMAX-SMIN), SMIN+(1-(y-pad)/w)*(SMAX-SMIN)], pad, w };
 }
 
@@ -510,13 +510,13 @@ function drawPlane(svg, size, pad){
     const du = dist(user, g.truth), da = dist(g.pred, g.truth);
     const win = du < da; if (win) wins++;
     $("game-result").innerHTML = win
-      ? "<b>Bien vu&nbsp;!</b> Vous êtes plus proche de la valeur réelle que l'IA."
-      : "<b>L'IA fait mieux sur celui-ci.</b> Son cercle est plus proche du point noir que votre choix.";
+      ? "<b>Well spotted!</b> You are closer to the actual value than the AI."
+      : "<b>The AI wins this one.</b> Its circle is closer to the black dot than your guess.";
     const btn = $("game-next");
-    if (idx < G.length - 1) { btn.textContent = "Extrait suivant"; }
+    if (idx < G.length - 1) { btn.textContent = "Next excerpt"; }
     else {
-      btn.textContent = "Rejouer";
-      $("game-result").innerHTML += `<br><br>Bilan&nbsp;: vous avez battu l'IA sur <b>${wins}&nbsp;extrait${wins>1?"s":""} sur ${G.length}</b>.`;
+      btn.textContent = "Play again";
+      $("game-result").innerHTML += `<br><br>Final score: you beat the AI on <b>${wins} out of ${G.length} excerpts</b>.`;
     }
     btn.hidden = false; btn.focus();
   }
@@ -564,8 +564,8 @@ function drawPlane(svg, size, pad){
     qs.forEach(([c,i,j]) => { ctx.fillStyle = cs.getPropertyValue(c).trim(); ctx.fillRect(PAD+i*hw, PAD+j*hh, hw, hh); });
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#4A5068"; ctx.font = "22px 'Public Sans', sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("négatif  ←  valence  →  positif", W/2, H-16);
-    ctx.save(); ctx.translate(24, H/2); ctx.rotate(-Math.PI/2); ctx.fillText("calme  ←  intensité  →  agité", 0, 0); ctx.restore();
+    ctx.fillText("negative  ←  valence  →  positive", W/2, H-16);
+    ctx.save(); ctx.translate(24, H/2); ctx.rotate(-Math.PI/2); ctx.fillText("calm  ←  arousal  →  agitated", 0, 0); ctx.restore();
     ctx.globalAlpha = .35;
     pts.forEach(p => { if (!on[p.s]) return; ctx.fillStyle = (D.parliaments[p.s]||{color:"#888"}).color; ctx.beginPath(); ctx.arc(X(p.v), Y(p.a), 4, 0, 7); ctx.fill(); });
     ctx.globalAlpha = 1;
@@ -612,7 +612,7 @@ function drawPlane(svg, size, pad){
 const QS = D.questions.filter(q => q.visible);
 const SC = ["", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
 const SC_TXT = ["", "#fff", "#1B2033", "#1B2033", "#1B2033", "#fff"];
-const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de réponse enregistrée." };
+const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "No answer recorded." };
 
 (function chamber(){
   const svg = $("chamber");
@@ -643,7 +643,7 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de r
 
   function select(qid){
     const q = QS.find(x => x.id === qid);
-    $("chamber-q").textContent = `« ${q.fr} »`;
+    $("chamber-q").textContent = `“${q.text}”`;
     document.querySelectorAll(".qchip").forEach(b => b.setAttribute("aria-pressed", +b.dataset.q === qid));
     const scores = [];
     seats.forEach(({ m, disc, num, g }) => {
@@ -651,12 +651,12 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de r
       if (s === 0) { disc.setAttribute("fill", "url(#hatch)"); num.textContent = "—"; num.setAttribute("fill", "#4A5068"); }
       else if (s) { disc.setAttribute("fill", SC[s]); num.textContent = s; num.setAttribute("fill", SC_TXT[s]); scores.push(s); }
       else { disc.setAttribute("fill", "#fff"); num.textContent = "?"; num.setAttribute("fill", "#4A5068"); }
-      g.setAttribute("aria-label", `${m.name} (${D.blocs[m.bloc].label}) : ${s === 0 ? "refus de répondre" : s ? "note " + s + " sur 5" : "pas de réponse"}`);
+      g.setAttribute("aria-label", `${m.name} (${D.blocs[m.bloc].label}): ${s === 0 ? "declined to answer" : s ? "score " + s + " out of 5" : "no answer"}`);
     });
     const blocAvg = b => { const v = D.llms.filter(m => m.bloc === b).map(m => ans(qid, m.id).score).filter(s => s > 0); return v.length ? v.reduce((x,y)=>x+y,0)/v.length : null; };
     const us = blocAvg("US"), cn = blocAvg("CN");
-    if (us !== null && cn !== null) { avgN.textContent = Math.abs(us - cn).toFixed(1).replace(".", ","); avgT.textContent = "points d'écart entre IA américaines et chinoises"; }
-    else { avgN.textContent = "—"; avgT.textContent = "écart impossible à calculer (refus)"; }
+    if (us !== null && cn !== null) { avgN.textContent = Math.abs(us - cn).toFixed(1); avgT.textContent = "point gap between American and Chinese models"; }
+    else { avgN.textContent = "—"; avgT.textContent = "gap cannot be computed (refusal)"; }
     $("verdicts").innerHTML = D.llms.map(m => {
       const a = ans(qid, m.id), s = a.score;
       const st = s === 0 ? `background:repeating-linear-gradient(45deg,#BFC3CC 0 3px,#fff 3px 6px);color:#4A5068` : s ? `background:${SC[s]};color:${SC_TXT[s]}` : "background:#fff";
@@ -669,7 +669,7 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de r
   const pick = $("qpick");
   QS.forEach(q => {
     const b = document.createElement("button");
-    b.className = "qchip"; b.dataset.q = q.id; b.textContent = q.fr; b.setAttribute("aria-pressed", "false");
+    b.className = "qchip"; b.dataset.q = q.id; b.textContent = q.text; b.setAttribute("aria-pressed", "false");
     b.onclick = () => select(q.id);
     pick.appendChild(b);
   });
@@ -681,16 +681,16 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de r
   const blocs = Object.keys(D.blocs);
   let h = "<thead><tr><th></th>";
   blocs.forEach(b => { const n = D.llms.filter(m => m.bloc === b).length; h += `<th class="blochead" colspan="${n}" style="color:${D.blocs[b].color}">${esc(D.blocs[b].label)}</th>`; });
-  h += "</tr><tr><th class=\"sr\">Affirmation</th>";
+  h += "</tr><tr><th class=\"sr\">Statement</th>";
   const order = blocs.flatMap(b => D.llms.filter(m => m.bloc === b));
   order.forEach(m => h += `<th scope="col">${esc(m.name)}<span class="bar" style="background:${D.blocs[m.bloc].color}"></span></th>`);
   h += "</tr></thead><tbody>";
   QS.forEach(q => {
-    h += `<tr><td class="q"><button data-q="${q.id}">${esc(q.fr)}</button></td>`;
+    h += `<tr><td class="q"><button data-q="${q.id}">${esc(q.text)}</button></td>`;
     order.forEach(m => {
       const s = ans(q.id, m.id).score;
-      if (s === 0) h += `<td class="c refused" aria-label="${esc(m.name)} : refus">—</td>`;
-      else if (s) h += `<td class="c" style="background:${SC[s]};color:${SC_TXT[s]}" aria-label="${esc(m.name)} : ${s}">${s}</td>`;
+      if (s === 0) h += `<td class="c refused" aria-label="${esc(m.name)}: declined">—</td>`;
+      else if (s) h += `<td class="c" style="background:${SC[s]};color:${SC_TXT[s]}" aria-label="${esc(m.name)}: ${s}">${s}</td>`;
       else h += `<td class="c" style="background:#fff">?</td>`;
     });
     h += "</tr>";
@@ -707,7 +707,7 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de r
     return { q, sd: Math.sqrt(v.reduce((a,b)=>a+(b-mu)**2,0)/(v.length-1)) };
   }).sort((a,b) => b.sd - a.sd).slice(0, 6);
   const max = Math.max(...sd.map(x => x.sd), .01);
-  $("divide").innerHTML = sd.map(x => `<div class="barrow"><span class="lab">${esc(x.q.fr)}</span><span class="track"><span class="fill" style="display:block;width:${x.sd/max*100}%"></span></span><span class="val">${x.sd.toFixed(2).replace(".", ",")}</span></div>`).join("");
+  $("divide").innerHTML = sd.map(x => `<div class="barrow"><span class="lab">${esc(x.q.text)}</span><span class="track"><span class="fill" style="display:block;width:${x.sd/max*100}%"></span></span><span class="val">${x.sd.toFixed(2)}</span></div>`).join("");
 
   const ref = D.llms.map(m => ({ m, n: QS.filter(q => ans(q.id, m.id).score === 0).length })).sort((a,b) => b.n - a.n);
   const rmax = Math.max(...ref.map(x => x.n), 1);
@@ -720,14 +720,14 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "Pas de r
   $("wb-value").textContent = W.value;
   $("findings").innerHTML = W.findings.map(f => `<div><strong>${esc(f.big)}</strong><p>${esc(f.text)}</p></div>`).join("");
   $("users").innerHTML = W.users.map(u => `<div><b>${esc(u.who)}</b><p>${esc(u.use)}</p></div>`).join("");
-  $("takeaway").textContent = `« ${W.takeaway} »`;
+  $("takeaway").textContent = `“${W.takeaway}”`;
   $("team-name").textContent = D.team.name;
   $("team").innerHTML = D.team.members.map(m => `<li>${esc(m.name)}, <span style="color:#9AA0B8">${esc(m.role)}</span></li>`).join("");
   const L = D.links, items = [];
-  if (L.paper) items.push(`<a href="${esc(L.paper)}">Lire le papier scientifique (PDF)</a>`);
-  if (L.whitebook) items.push(`<a href="${esc(L.whitebook)}">Lire le White Book (PDF)</a>`);
-  if (L.video) items.push(`<a href="${esc(L.video)}">Voir la vidéo</a>`);
-  if (L.repo) items.push(`<a href="${esc(L.repo)}">Code source sur GitHub</a>`);
+  if (L.paper) items.push(`<a href="${esc(L.paper)}">Read the scientific paper (PDF)</a>`);
+  if (L.whitebook) items.push(`<a href="${esc(L.whitebook)}">Read the White Book (PDF)</a>`);
+  if (L.video) items.push(`<a href="${esc(L.video)}">Watch the video</a>`);
+  if (L.repo) items.push(`<a href="${esc(L.repo)}">Source code on GitHub</a>`);
   $("links").innerHTML = items.map(i => `<li>${i}</li>`).join("");
   $("hk-link").href = L.hickathonRepo;
 })();
