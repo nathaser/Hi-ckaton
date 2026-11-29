@@ -15,6 +15,8 @@ Utilisation (depuis la racine du repo) :
   --x      fichier des discours (colonnes id, clean_text, date, source)
   --pred   prédictions du modèle (colonnes id + valence + arousal)
   --truth  (optionnel) vraies valeurs, pour le jeu. Sans ce fichier, pas de jeu.
+  --game-sources  (optionnel) parlements autorisés pour le jeu, ex. : --game-sources UK US
+                  (pour n'avoir que des extraits en anglais)
 
 Adapter les noms de colonnes ci-dessous si besoin.
 """
@@ -36,6 +38,7 @@ def main():
     ap.add_argument("--pred", required=True)
     ap.add_argument("--truth")
     ap.add_argument("--out", default="docs/scatter_data.js")
+    ap.add_argument("--game-sources", nargs="*", default=None)
     args = ap.parse_args()
 
     x = pd.read_csv(args.x, usecols=["id", "clean_text", "date", "source"])
@@ -68,6 +71,12 @@ def main():
     truth = pd.read_csv(args.truth)[["id", VALENCE_COL, AROUSAL_COL]]
     g = df.merge(truth, on="id", suffixes=("_pred", "_true"))
     g = g[g["clean_text"].str.len().between(150, 1500)]
+    if args.game_sources:
+        g = g[g["source"].astype(str).isin(args.game_sources)]
+        print(f"Jeu : {len(g)} discours candidats dans {args.game_sources}")
+    if len(g) < 5:
+        print("Pas assez de discours pour le jeu avec ces filtres.")
+        return
     v, a = g[VALENCE_COL + "_true"], g[AROUSAL_COL + "_true"]
     picks = [
         g.loc[(a - v).idxmax()],                      # négatif et agité

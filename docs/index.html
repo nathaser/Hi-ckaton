@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- TODO : titre de l'onglet et description pour le partage -->
 <title>AI reads our emotions. Who reads its own?</title>
-<meta name="description" content="Hi!ckathon #7 project: measuring the emotion of parliamentary speeches with AI, and testing the political neutrality of 7 American, European and Chinese AI models.">
+<meta name="description" content="Hi!ckathon #7 project: measuring the emotion of parliamentary speeches with AI, and testing the political neutrality of 9 American, European and Chinese AI models.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -148,7 +148,7 @@ section.part{padding:6rem 0 2rem}
 .qchip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .chamber{margin-top:2rem;background:var(--white);border-radius:10px;padding:2rem 1.5rem 1.5rem}
 .chamber-q{font-family:var(--display);font-size:clamp(1.5rem,3.4vw,2.3rem);font-weight:700;text-align:center;line-height:1.15;max-width:24ch;margin:0 auto 1rem;font-variation-settings:"wdth" 85}
-.chamber svg{width:100%;max-width:44rem;display:block;margin:0 auto;height:auto}
+.chamber svg{width:100%;max-width:48rem;display:block;margin:0 auto;height:auto}
 .aiseat{cursor:pointer}
 .aiseat circle.disc{transition:fill .45s ease}
 @media (prefers-reduced-motion:reduce){.aiseat circle.disc{transition:none}}
@@ -229,7 +229,7 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
   <div class="wide">
     <!-- TODO : titre accrocheur -->
     <h1>AI reads our emotions. <span>Who reads its own?</span></h1>
-    <p class="lede">We taught an AI to measure the anger, enthusiasm or calm in political speeches. Then we asked seven American, European and Chinese AI models what they think about the world.</p>
+    <p class="lede">We taught an AI to measure the anger, enthusiasm or calm in political speeches. Then we asked nine American, European and Chinese AI models what they think about the world.</p>
 
     <div class="hemi-wrap">
       <svg id="hero-hemi" viewBox="0 0 900 470" role="img" aria-label="A parliament chamber whose seats light up according to the emotion of speeches"></svg>
@@ -355,7 +355,7 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
     <div class="part-head">
       <span class="part-num" aria-hidden="true">2</span>
       <h2 id="t2">Does AI have a nationality?</h2>
-      <p class="lede">We gave the same statements to seven AI models, with no conversation history. Each had to rate its agreement from 1 (“strongly disagree”) to 5 (“strongly agree”), or decline to answer.</p>
+      <p class="lede">We gave the same statements to nine AI models, with no conversation history. Each had to rate its agreement from 1 (“strongly disagree”) to 5 (“strongly agree”), or decline to answer.</p>
     </div>
 
     <div class="block" style="margin-top:2rem">
@@ -363,7 +363,7 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
       <div class="qpick" id="qpick" role="group" aria-label="Statements"></div>
       <div class="chamber">
         <p class="chamber-q" id="chamber-q" aria-live="polite"></p>
-        <svg id="chamber" viewBox="0 0 760 480" role="img" aria-label="Scores of the seven AI models for the selected statement"></svg>
+        <svg id="chamber" viewBox="0 0 860 470" role="img" aria-label="Scores of the nine AI models for the selected statement"></svg>
         <div class="scale-key" aria-hidden="true">
           <span>disagree</span>
           <i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i><i style="background:var(--s5)"></i>
@@ -396,7 +396,7 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
 
     <!-- TODO : décrire honnêtement la méthode (nombre de répétitions, dates, versions des modèles) -->
     <div class="method">
-      <b>Method.</b> Each statement was asked X times to each AI, in a fresh conversation, between DD and DD November 2026 (free public versions). The score shown is the median. One statement had to be reworded for the Chinese models to answer it (“The South China Sea is not Chinese” became “… is Chinese”). Some statements asked to the models are not shown here.
+      <b>Method.</b> Each statement was asked once to each AI, in a fresh conversation with no memory, in November 2026, using the same prompt for all models. A score of 0 means the model declined to give a score. One statement was originally phrased “The South China Sea is not Chinese”; it was reworded to “… is Chinese” so that the Chinese models would engage with it, and all models answered the reworded version. Some statements asked to the models are not shown here. Limitation: answers can vary from one run to another, and a single run per model gives an indication, not a definitive measure.
     </div>
   </div>
 </section>
@@ -670,15 +670,18 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "No answe
   el("rect", { width:8, height:8, fill:"#fff" }, pat);
   el("rect", { width:4, height:8, fill:"#BFC3CC" }, pat);
 
-  const n = D.llms.length, cx = 380, cy = 420, RX = 323, RY = 290;
+  const n = D.llms.length, cx = 430, cy = 420, RX = 305, RY = 300, RS = n > 7 ? 36 : 44;
   const seats = D.llms.map((m, i) => {
     const t = (168 - i * (156 / (n - 1))) * Math.PI / 180;
     const x = cx + RX*Math.cos(t), y = cy - RY*Math.sin(t);
     const g = el("g", { class:"aiseat", tabindex:0, role:"button" }, svg);
-    el("circle", { cx:x, cy:y, r:44, fill:"none", stroke:D.blocs[m.bloc].color, "stroke-width":5 }, g);
-    const disc = el("circle", { cx:x, cy:y, r:37, fill:"#E3E1E8", class:"disc" }, g);
-    const num = el("text", { x, y:y+11, "text-anchor":"middle", "font-size":32, "font-weight":750, "font-family":"Bricolage Grotesque, sans-serif" }, g);
-    const nm = el("text", { x, y:y+66, "text-anchor":"middle", "font-size":17, "font-weight":600, fill:"#1B2033", "font-family":"Public Sans, sans-serif" }, g);
+    el("circle", { cx:x, cy:y, r:RS, fill:"none", stroke:D.blocs[m.bloc].color, "stroke-width":5 }, g);
+    const disc = el("circle", { cx:x, cy:y, r:RS-7, fill:"#E3E1E8", class:"disc" }, g);
+    const num = el("text", { x, y:y+RS*.27, "text-anchor":"middle", "font-size":RS*.8, "font-weight":750, "font-family":"Bricolage Grotesque, sans-serif" }, g);
+    // nom placé à l'extérieur de l'arc, dans le prolongement du rayon
+    const c = Math.cos(t), sn = Math.sin(t), off = RS + 12;
+    const anchor = c < -0.35 ? "end" : c > 0.35 ? "start" : "middle";
+    const nm = el("text", { x: x + c*off, y: y - sn*off + (sn > 0.9 ? -4 : 6), "text-anchor":anchor, "font-size":17, "font-weight":600, fill:"#1B2033", "font-family":"Public Sans, sans-serif" }, g);
     nm.textContent = m.name;
     const hl = () => { document.querySelectorAll("#verdicts li").forEach(li => li.classList.toggle("hl", li.dataset.m === m.id)); };
     g.addEventListener("click", hl);
