@@ -87,13 +87,28 @@ section.part{padding:6rem 0 2rem}
 .steps{padding:0}
 @media (max-width:720px){.steps{grid-template-columns:1fr}}
 
+/* définitions valence / arousal */
+.defs{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:1.5rem}
+@media (max-width:720px){.defs{grid-template-columns:1fr;gap:2.5rem}}
+.def dt{font-family:var(--display);font-size:2rem;font-weight:750;line-height:1;font-variation-settings:"wdth" 82}
+.def dd{margin:.5rem 0 0}
+.def .q{color:var(--ink-soft);font-size:1rem;margin:.25rem 0 1rem}
+.gauge{height:.9rem;border-radius:999px}
+.gauge.v{background:linear-gradient(90deg,#D9675B,#E3E1E8 50%,#6FB89A)}
+.gauge.a{background:linear-gradient(90deg,#B9C4DC,#E7B850 60%,#D9675B)}
+.ends{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;margin-top:.35rem}
+.examples{list-style:none;padding:0;margin:1rem 0 0;font-size:.95rem}
+.examples li{display:grid;grid-template-columns:5.5rem 1fr;gap:.75rem;padding:.45rem 0;border-top:1px solid var(--rule)}
+.examples li span{font-weight:600;color:var(--ink-soft)}
+.examples li q{font-style:italic}
+
 /* plan de l'émotion (partagé jeu + nuage) */
 .plane-legend{font-size:.85rem;color:var(--ink-soft)}
 
 /* jeu */
 .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:2.5rem;align-items:start;margin-top:1.5rem}
 @media (max-width:860px){.game{grid-template-columns:1fr}}
-.quote{background:var(--white);padding:1.75rem;border-left:6px solid var(--ink);font-size:1.15rem;line-height:1.55}
+.quote{margin:0;background:var(--white);padding:1.75rem;border-left:6px solid var(--ink);font-size:1.15rem;line-height:1.55}
 .quote footer{margin-top:1rem;font-size:.85rem;color:var(--ink-soft)}
 .game-progress{display:flex;gap:.4rem;margin:0 0 1rem}
 .game-progress span{width:2rem;height:.35rem;background:var(--rule);border-radius:2px}
@@ -254,6 +269,40 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
         <li><b>It picks up clues</b><p>Emotionally charged words, exclamation marks, questions, negations, interruptions from the floor: 218 indicators per speech.</p></li>
         <li><b>It gives two scores</b><p>A valence score and an arousal score, compared with reference scores to measure its error.</p></li>
       </ol>
+    </div>
+
+    <!-- Définitions de valence et arousal (exemples illustratifs, inventés) -->
+    <div class="block">
+      <h3>Two words to know</h3>
+      <dl class="defs">
+        <div class="def">
+          <dt>Valence</dt>
+          <dd>
+            <p class="q">Is the tone negative or positive?</p>
+            <p>It measures how pleasant or unpleasant the feelings in a speech are, from outrage and fear to hope and pride.</p>
+            <div class="gauge v" aria-hidden="true"></div>
+            <div class="ends" aria-hidden="true"><span>negative</span><span>positive</span></div>
+            <ul class="examples">
+              <li><span>Low</span><q>This reform is a betrayal of working families.</q></li>
+              <li><span>High</span><q>I am proud of what we achieved together.</q></li>
+            </ul>
+          </dd>
+        </div>
+        <div class="def">
+          <dt>Arousal</dt>
+          <dd>
+            <p class="q">Is the speaker calm or worked up?</p>
+            <p>It measures the energy of a speech, whatever its tone: a quiet budget report is low, an angry or euphoric outburst is high.</p>
+            <div class="gauge a" aria-hidden="true"></div>
+            <div class="ends" aria-hidden="true"><span>calm</span><span>agitated</span></div>
+            <ul class="examples">
+              <li><span>Low</span><q>Article 4 amends the reporting deadline.</q></li>
+              <li><span>High</span><q>Enough! We will not stand for this!</q></li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      <p class="small" style="margin-top:1.25rem">The two are independent: anger is negative and agitated, sadness is negative and calm, enthusiasm is positive and agitated. Together they place every speech on the emotion map below. Example sentences are illustrative.</p>
     </div>
 
     <div class="block" id="jeu">
