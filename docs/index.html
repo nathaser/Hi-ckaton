@@ -203,6 +203,8 @@ footer.site h3{color:var(--paper);margin-bottom:1rem}
 footer.site .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2.5rem}
 footer.site ul{list-style:none;padding:0;margin:0}
 footer.site li{margin:.3rem 0}
+footer.site #team{columns:2;column-gap:2rem}
+footer.site #team li{margin:0 0 .45rem;break-inside:avoid}
 footer.site a{color:var(--paper)}
 footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4058;font-size:.85rem}
 </style>
@@ -431,7 +433,7 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
   <div class="wide">
     <div class="cols">
       <div>
-        <h3 id="team-name"></h3>
+        <h3>The team</h3>
         <ul id="team"></ul>
       </div>
       <div>
@@ -439,7 +441,7 @@ footer.site .credit{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3A4
         <ul id="links"></ul>
       </div>
     </div>
-    <p class="credit">Project created during Hi!ckathon #7 (Hi! PARIS, November 2026) on the theme “AI &amp; Democracy”. Data: parliamentary speeches provided by the organisers. <a id="hk-link" href="#">Hi!ckathon #7 GitHub repository</a>.</p>
+    <p class="credit">Project created during Hi!ckathon #7 (Hi! PARIS, November 2026) on the theme “AI &amp; Democracy”. Data: parliamentary speeches provided by the organisers.<span id="hk-wrap"> Official repository: <a id="hk-link" href="#">Hi!ckathon #7 on GitHub</a>.</span></p>
   </div>
 </footer>
 
@@ -773,15 +775,14 @@ const ans = (q, m) => ((D.answers[q] || {})[m]) || { score: null, why: "No answe
   $("findings").innerHTML = W.findings.map(f => `<div><strong>${esc(f.big)}</strong><p>${esc(f.text)}</p></div>`).join("");
   $("users").innerHTML = W.users.map(u => `<div><b>${esc(u.who)}</b><p>${esc(u.use)}</p></div>`).join("");
   $("takeaway").textContent = `“${W.takeaway}”`;
-  $("team-name").textContent = D.team.name;
-  $("team").innerHTML = D.team.members.map(m => `<li>${esc(m.name)}, <span style="color:#9AA0B8">${esc(m.role)}</span></li>`).join("");
+  $("team").innerHTML = D.team.map(n => `<li>${esc(n)}</li>`).join("");
   const L = D.links, items = [];
-  if (L.paper) items.push(`<a href="${esc(L.paper)}">Read the scientific paper (PDF)</a>`);
-  if (L.whitebook) items.push(`<a href="${esc(L.whitebook)}">Read the White Book (PDF)</a>`);
+  if (L.paper) items.push(`<a href="${esc(L.paper)}">Read the scientific paper and White Book (PDF)</a>`);
   if (L.video) items.push(`<a href="${esc(L.video)}">Watch the video</a>`);
   if (L.repo) items.push(`<a href="${esc(L.repo)}">Source code on GitHub</a>`);
   $("links").innerHTML = items.map(i => `<li>${i}</li>`).join("");
-  $("hk-link").href = L.hickathonRepo;
+  if (L.hickathonRepo) $("hk-link").href = L.hickathonRepo;
+  else $("hk-wrap").remove();
 })();
 })();
 </script>

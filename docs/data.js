@@ -12,21 +12,19 @@ window.SITE = {
   isExample: true,
 
   /* ---------- Équipe et liens (pied de page) ---------- */
-  team: {
-    name: "Team name",            // TODO
-    members: [                           // TODO : une ligne par personne
-      { name: "First Last", role: "Prediction model" },
-      { name: "First Last", role: "LLM analysis" },
-      { name: "First Last", role: "Scientific paper" },
-      { name: "First Last", role: "Website and video" }
-    ]
-  },
+  team: [
+    "Theodore Arana", "Maëliss de Beaumont", "Antoine Dis", "Haison Hong",
+    "Corentin Moreau", "Ethan Soussan", "Nathanaël Seropian", "Judith Asseraf"
+  ],
   links: {
-    repo: "https://github.com/VOTRE-PSEUDO/VOTRE-REPO",   // TODO
-    paper: "papier.pdf",          // TODO : déposer le PDF dans docs/ avec ce nom
-    whitebook: "white-book.pdf",  // TODO : idem
-    video: "",                    // TODO : lien YouTube / Drive (laisser "" pour masquer)
-    hickathonRepo: "https://github.com/hi-paris"  // TODO : lien exact du repo officiel Hi!ckathon #7
+    repo: "https://github.com/nathaser/Hi-ckaton",
+    // PDF unique (papier scientifique + White Book). Quand il est prêt :
+    // le déposer dans docs/ et mettre ici son nom, ex. "paper.pdf". Vide = lien masqué.
+    paper: "",
+    video: "",          // vide = pas de lien vers la vidéo
+    // TODO : lien du repo public officiel des organisateurs (Hi! PARIS), à demander sur Discord.
+    // Vide = le texte s'affiche sans lien.
+    hickathonRepo: ""
   },
 
   /* ---------- Partie 1 : le modèle de prédiction ---------- */
